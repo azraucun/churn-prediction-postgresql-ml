@@ -16,6 +16,8 @@ Kaggle CSV ──(one-time import)──▶ PostgreSQL: customers
                                  PostgreSQL: predictions ──▶ Streamlit dashboard
 ```
 
+![System architecture](diagrams/architecture.png)
+
 ## Dataset
 [Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) (Kaggle): 7,043 customers with 21 attributes such as contract type, tenure, services and monthly charges. The target column is `Churn` (Yes / No).
 
@@ -99,4 +101,5 @@ train_model.py          # read from DB → preprocess → train/test → write p
 app.py                  # Streamlit dashboard
 compare_structures.py   # relational vs. JSONB experiment
 requirements.txt
+diagrams/               # architecture diagram (PNG, SVG, Graphviz source)
 ```
