@@ -6,11 +6,14 @@
 #  Ölçtüklerimiz: diskteki boyut, okuma süresi, filtreleme süresi
 # =====================================================================
 
+import os
 import time
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-engine = create_engine("postgresql+psycopg2://localhost/churn_db")
+# Bağlantı adresi: Docker içinde DATABASE_URL ortam değişkeninden gelir,
+# yoksa (Docker olmadan) yerel PostgreSQL kullanılır.
+engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://localhost/churn_db"))
 
 # ---------- 1) AYNI VERİNİN JSON KOPYASINI OLUŞTUR ----------
 # to_jsonb(c) -> her müşteri satırını bir JSON dokümana çevirir

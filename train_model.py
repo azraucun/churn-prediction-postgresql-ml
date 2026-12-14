@@ -3,6 +3,7 @@
 # "Hangi müşteri şirketten ayrılacak?" sorusunu tahmin ediyoruz.
 
 
+import os
 import pandas as pd
 
 # create_engine: Python ile PostgreSQL arasında bağlantı kurar.
@@ -26,7 +27,9 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_sc
 #   psycopg2   -> Python ile PostgreSQL arasındaki "tercüman" (sürücü)
 #   localhost  -> veritabanı bu bilgisayarda çalışıyor
 #   churn_db   -> bizim oluşturduğumuz veritabanının adı
-engine = create_engine("postgresql+psycopg2://localhost/churn_db")
+# Bağlantı adresi: Docker içinde DATABASE_URL ortam değişkeninden gelir,
+# yoksa (Docker olmadan) yerel PostgreSQL kullanılır.
+engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://localhost/churn_db"))
 
 
 # 1) VERİYİ VERİTABANINDAN ÇEK

@@ -3,11 +3,14 @@
 #  AMAÇ: Veritabanındaki tahminleri basit bir web sayfasında göstermek.
 # =====================================================================
 
+import os
 import pandas as pd
 import streamlit as st
 from sqlalchemy import create_engine
 
-engine = create_engine("postgresql+psycopg2://localhost/churn_db")
+# Bağlantı adresi: Docker içinde DATABASE_URL ortam değişkeninden gelir,
+# yoksa (Docker olmadan) yerel PostgreSQL kullanılır.
+engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://localhost/churn_db"))
 
 # ---------- BAŞLIK ----------
 st.title("📉 Customer Churn Prediction Dashboard")

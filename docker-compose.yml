@@ -1,0 +1,46 @@
+services:
+  # 1) Veritabanı: PostgreSQL 16
+  db:
+    image: postgres:16
+    container_name: churn_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: churn_db
+    ports:
+      - "5434:5432"            # bilgisayar:konteyner (5432'yi Postgres.app kullanıyor)
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql   # tablolar ilk açılışta otomatik kurulur
+      - pgdata:/var/lib/postgresql/data                        # veriler kalıcı olsun
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d churn_db"]
+      interval: 5s
+      retries: 10
+
+  # 2) Python uygulaması: veri yükleme, model eğitimi ve Streamlit arayüzü
+  app:
+    build: .
+    container_name: churn_app
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/churn_db
+    ports:
+      - "8501:8501"            # arayüz: http://localhost:8501
+    volumes:
+      - .:/app                 # proje klasörü (data/ dahil) kutunun içinde görünür
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3) Adminer: veritabanındaki tabloları tarayıcıda görmek için
+  adminer:
+    image: adminer
+    container_name: churn_adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "8080:8080"            # http://localhost:8080
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

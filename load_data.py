@@ -1,8 +1,11 @@
+import os
 import pandas as pd
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 
 # 1) Veritabanına bağlan
-engine = create_engine("postgresql+psycopg2://localhost/churn_db")
+# Bağlantı adresi: Docker içinde DATABASE_URL ortam değişkeninden gelir,
+# yoksa (Docker olmadan) yerel PostgreSQL kullanılır.
+engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://localhost/churn_db"))
 # 2) CSV dosyasını oku
 df = pd.read_csv("data/WA_Fn-UseC_-Telco-Customer-Churn.csv")
 print("Rows read from CSV:", len(df))
@@ -37,5 +40,9 @@ df["total_charges"] = pd.to_numeric(df["total_charges"], errors="coerce")
 print("Empty total_charges values:", df["total_charges"].isna().sum())
 
 # 5) Veriyi customers tablosuna yaz
+# Script ikinci kez çalışırsa aynı müşteriler tekrar eklenmesin diye
+# önce tabloyu boşaltıyoruz (CASCADE: bağlı tahminleri de siler).
+with engine.begin() as conn:
+    conn.execute(text("TRUNCATE customers CASCADE;"))
 df.to_sql("customers", engine, if_exists="append", index=False)
 print("Data loaded into the database ✅")
