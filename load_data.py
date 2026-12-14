@@ -2,15 +2,14 @@ import os
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-# 1) Veritabanına bağlan
-# Bağlantı adresi: Docker içinde DATABASE_URL ortam değişkeninden gelir,
-# yoksa (Docker olmadan) yerel PostgreSQL kullanılır.
+# Connect to PostgreSQL (DATABASE_URL is set in Docker; local default otherwise)
 engine = create_engine(os.getenv("DATABASE_URL", "postgresql+psycopg2://localhost/churn_db"))
-# 2) CSV dosyasını oku
+
+# Read the Kaggle CSV (only place where the CSV is used)
 df = pd.read_csv("data/WA_Fn-UseC_-Telco-Customer-Churn.csv")
 print("Rows read from CSV:", len(df))
 
-# 3) Sütun adlarını tablomuzdaki adlarla eşleştir
+# Match the CSV column names to the table column names
 df = df.rename(columns={
     "customerID": "customer_id",
     "gender": "gender",
@@ -35,13 +34,11 @@ df = df.rename(columns={
     "Churn": "churn",
 })
 
-# 4) total_charges sütununda boş metinler var -> sayıya çevir, boşlar NULL olsun
+# Blank total_charges values become NULL
 df["total_charges"] = pd.to_numeric(df["total_charges"], errors="coerce")
 print("Empty total_charges values:", df["total_charges"].isna().sum())
 
-# 5) Veriyi customers tablosuna yaz
-# Script ikinci kez çalışırsa aynı müşteriler tekrar eklenmesin diye
-# önce tabloyu boşaltıyoruz (CASCADE: bağlı tahminleri de siler).
+# Empty the table first, then insert all rows
 with engine.begin() as conn:
     conn.execute(text("TRUNCATE customers CASCADE;"))
 df.to_sql("customers", engine, if_exists="append", index=False)
